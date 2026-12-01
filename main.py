@@ -31,6 +31,11 @@ import traceback
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+# Antes de qualquer print: caractere que o console não codifica não pode
+# derrubar o controlador (achado M4).
+import console
+console.make_tolerant()
+
 # relays PRIMEIRO: registra o handler que força os pinos dos relés em HIGH na
 # saída antes de qualquer módulo importar o gpiozero (ver relays.py).
 from relays        import create_relays, HardwareRelays
@@ -1001,8 +1006,15 @@ class KilnApp:
         não pode derrubar o boot em ciclo (achado N2): a retomada inteira roda
         protegida; em qualquer erro o estado é apagado, o controlador vai para
         ERRO "Queima interrompida" e o Telegram é avisado.
+
+        O mesmo vale para arquivo ilegível ou de outra versão do programa
+        (achado B6): havia uma queima em andamento e ela parou.
         """
-        snap = firing_state.load()
+        try:
+            snap = firing_state.load()
+        except firing_state.InvalidStateError as e:
+            self._resume_failed(e.data, e)
+            return
         if not snap:
             return
         try:
@@ -1015,7 +1027,8 @@ class KilnApp:
         traceback.print_exc()
         name = "?"
         try:
-            name = (snap.get("curve") or {}).get("name") or "pré-aquecimento"
+            if isinstance(snap, dict):
+                name = (snap.get("curve") or {}).get("name") or "pré-aquecimento"
         except Exception:
             pass
         msg = (f"Queima '{name}' NÃO retomada: o estado salvo está inválido "

@@ -15,6 +15,9 @@ User=@USER@
 WorkingDirectory=@DIR@
 ExecStart=@PYTHON@ @DIR@/main.py
 Environment=PYTHONUNBUFFERED=1
+# Log em UTF-8 qualquer que seja o locale; caractere impossível vira \uXXXX
+# em vez de derrubar o processo (achado M4)
+Environment=PYTHONIOENCODING=utf-8:backslashreplace
 
 # Estado da queima em /var/lib/kiln-controller (retomada após reinício)
 StateDirectory=kiln-controller

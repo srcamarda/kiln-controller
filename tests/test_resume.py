@@ -3,6 +3,7 @@ test_resume.py — Persistência e retomada da queima após reinício.
 Rodar:  python3 -m unittest tests.test_resume -v
 """
 
+import json
 import os
 import socket
 import sys
@@ -56,7 +57,17 @@ class TestFiringState(unittest.TestCase):
         fd, path = tempfile.mkstemp()
         os.write(fd, b'{"mode": "RAMP')
         os.close(fd)
-        self.assertIsNone(firing_state.load(path))
+        with self.assertRaises(firing_state.InvalidStateError):   # B6
+            firing_state.load(path)
+
+    def test_outra_versao(self):
+        d = tempfile.mkdtemp()
+        path = os.path.join(d, "firing.json")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write('{"version": 99, "curve": {"name": "x"}}')
+        with self.assertRaises(firing_state.InvalidStateError) as cm:
+            firing_state.load(path)
+        self.assertEqual(cm.exception.data["curve"]["name"], "x")
 
 
 class TestControllerResume(unittest.TestCase):
@@ -367,6 +378,53 @@ class TestEstadoMalformado(TestMainResume):
 
     def test_tipos_errados(self):
         self._assert_interrompida(self._boot_with(saved_at="ontem", last_temp="quente"))
+
+
+class TestEstadoIlegivelB6(TestEstadoMalformado):
+    """B6: arquivo ilegível ou de outra versão vira ERRO com aviso, não IDLE."""
+
+    def _boot_raw(self, content: bytes):
+        with open(firing_state.STATE_FILE, "wb") as f:
+            f.write(content)
+        app = self._app(690)
+        import contextlib, io
+        with contextlib.redirect_stdout(io.StringIO()), \
+             contextlib.redirect_stderr(io.StringIO()):
+            app._try_resume()                      # não pode levantar
+        return app
+
+    def test_json_corrompido(self):
+        app = self._boot_raw(b'{"mode": "RAMPING", "curve": {"na')
+        self._assert_interrompida(app)
+        self.assertIn("ilegível", app.notifier.send.call_args.args[0])
+
+    def test_arquivo_vazio(self):
+        self._assert_interrompida(self._boot_raw(b""))
+
+    def test_bytes_invalidos_utf8(self):
+        self._assert_interrompida(self._boot_raw(b"\xff\xfe\x00lixo"))
+
+    def test_json_nao_e_objeto(self):
+        self._assert_interrompida(self._boot_raw(b"[1, 2, 3]"))
+
+    def test_outra_versao_do_programa(self):
+        # Caso realista: atualização com queima em andamento mudou SCHEMA_VERSION
+        self._save_running(700)
+        snap = firing_state.load()
+        snap["version"] = firing_state.SCHEMA_VERSION + 1
+        with open(firing_state.STATE_FILE, "w", encoding="utf-8") as f:
+            json.dump(snap, f)
+        app = self._boot_raw(open(firing_state.STATE_FILE, "rb").read())
+        self._assert_interrompida(app)
+        txt = app.notifier.send.call_args.args[0]
+        self.assertIn("teste", txt)                # cita a curva
+        self.assertIn("versão", txt)
+
+    def test_sem_arquivo_continua_idle(self):
+        app = self._app(25)
+        app._try_resume()
+        self.assertEqual(app.ui, self.main.UIState.IDLE)
+        app.notifier.send.assert_not_called()
 
 
 class TestLimitesNaRetomada(TestEstadoMalformado):
