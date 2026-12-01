@@ -37,8 +37,23 @@ def save(snapshot: dict, path: str = None):
         _fsync_dir(os.path.dirname(path))
 
 
+class InvalidStateError(Exception):
+    """O arquivo de queima existe, mas não dá para usar (achado B6).
+
+    `data` traz o conteúdo lido quando ele é um dict (ex.: versão diferente),
+    para a mensagem de erro citar a curva; senão é None.
+    """
+    def __init__(self, msg, data=None):
+        super().__init__(msg)
+        self.data = data
+
+
 def load(path: str = None):
-    """Retorna o snapshot salvo, ou None se não houver/for inválido."""
+    """Retorna o snapshot salvo, ou None se não houver queima salva.
+
+    Arquivo ilegível ou de outra versão levanta InvalidStateError: havia uma
+    queima em andamento e quem chama precisa avisar que ela não foi retomada.
+    """
     path = path or STATE_FILE
     with _lock:
         try:
@@ -47,11 +62,13 @@ def load(path: str = None):
         except FileNotFoundError:
             return None
         except (OSError, ValueError) as e:
-            print(f"\r[state] Arquivo de queima ilegível ({e}) — ignorado.")
-            return None
-    if not isinstance(data, dict) or data.get("version") != SCHEMA_VERSION:
-        print("\r[state] Versão de arquivo de queima desconhecida — ignorado.")
-        return None
+            raise InvalidStateError(f"arquivo de queima ilegível: {e}") from e
+    if not isinstance(data, dict):
+        raise InvalidStateError("arquivo de queima não contém um objeto JSON")
+    if data.get("version") != SCHEMA_VERSION:
+        raise InvalidStateError(
+            f"arquivo de queima na versão {data.get('version')!r}, "
+            f"este programa usa a versão {SCHEMA_VERSION}", data)
     return data
 
 

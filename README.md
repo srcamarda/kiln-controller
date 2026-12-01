@@ -183,12 +183,13 @@ python3 -m unittest                          # todos
 python3 -m unittest tests.test_curves -v     # um arquivo
 ```
 
-No Windows (PowerShell), defina antes `$env:PYTHONIOENCODING="utf-8"`. Sem isso, com
-a saída redirecionada, os `print` com `→`, `°` e emojis falham em cp1252 (achado M4 da
-[revisão de 20/11/2026](docs/revisao-2026-11-20.md)).
+No Windows não é preciso configurar nada: caracteres que o console não codifica
+(`→`, `°`, emojis em cp1252) viram `\uXXXX` em vez de quebrar os testes ou o
+controlador (achado M4 da [revisão de 20/11/2026](docs/revisao-2026-11-20.md)).
 
-Revisões de código: [docs/revisao-2026-11-13.md](docs/revisao-2026-11-13.md) (concluída)
-e [docs/revisao-2026-11-20.md](docs/revisao-2026-11-20.md) (pendente).
+Revisões de código: [docs/revisao-2026-11-13.md](docs/revisao-2026-11-13.md) e
+[docs/revisao-2026-11-20.md](docs/revisao-2026-11-20.md) (concluídas, exceto o teste
+manual do hardening do systemd no Pi).
 
 Ferramentas em `tools/`:
 
