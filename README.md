@@ -176,7 +176,9 @@ python tools/plot_firing.py AAAAMMDD-HHMMSS_<curva>.csv --png g.png
 
 ## Testes e ferramentas
 
-Testes automáticos em `tests/` (rodam no PC, sem hardware), a partir da raiz do projeto:
+Testes automáticos em `tests/` (rodam no PC, sem hardware), a partir da raiz do projeto.
+O Python usado precisa ter o Pillow instalado (`pip install Pillow`): sem ele, os testes
+que importam `main.py`/`display.py` falham com `ImportError`.
 
 ```
 python3 -m unittest                          # todos
@@ -189,7 +191,8 @@ controlador (achado M4 da [revisão de 20/11/2026](docs/revisao-2026-11-20.md)).
 
 Revisões de código: [docs/revisao-2026-11-13.md](docs/revisao-2026-11-13.md) e
 [docs/revisao-2026-11-20.md](docs/revisao-2026-11-20.md) (concluídas, exceto o teste
-manual do hardening do systemd no Pi).
+manual do hardening do systemd no Pi). O histórico e o plano de ações atual ficam em
+[REVIEW.md](REVIEW.md).
 
 Ferramentas em `tools/`:
 
