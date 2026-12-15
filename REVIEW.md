@@ -37,8 +37,8 @@ Nenhum achado novo de código (não houve revisão nova).
 
 ### Plano de ações
 
-- [ ] Mergear `fix/etapa5-m4-b6` na `main` (M4, B6 e B7 resolvidos em `94ee580`, 299 testes OK).
-- [ ] Decidir o destino da branch local `review-2026-11-27`: publicar só
+- [x] Mergear `fix/etapa5-m4-b6` na `main` (M4, B6 e B7 resolvidos em `94ee580`, 299 testes OK).
+- [x] Decidir o destino da branch local `review-2026-11-27`: publicar só
       `docs/revisao-2026-11-27.md` ou descartá-la. A mudança no README que ela traz
       conflita com o README atual.
 - [ ] Manual no Pi: atualizar, rodar `sudo sh deploy/install.sh <usuário>` e conferir
@@ -46,7 +46,16 @@ Nenhum achado novo de código (não houve revisão nova).
       desliga os relés. Confirmar também que a unit nova (`PYTHONIOENCODING=utf-8:backslashreplace`)
       sobe normalmente. **Ao concluir, marque este item como feito aqui:** sem isso, a próxima
       execução volta a fazer só o resumo em vez de uma revisão nova.
-- [ ] (Opcional, ambiente) `py -3.12 -m pip install Pillow`, ou usar `py -3.11` para os testes.
+- [x] (Opcional, ambiente) `py -3.12 -m pip install Pillow`, ou usar `py -3.11` para os testes.
+
+### Atualização 15/12/2026
+
+- Merge de `fix/etapa5-m4-b6`: feito no PR #7 (`25c052e`).
+- Branch local `review-2026-11-27`: descartada, sem publicar (commit `c7198c8`).
+- Pillow 13.0.0 instalado no Python 3.12 do PC: `python -m unittest` roda **299 testes, OK, 8 skipped**.
+- Branches já mergeadas apagadas no local e no `origin`: `fix/etapa3-m3-b5`, `fix/etapa4-b1-b4`,
+  `review-2026-11-13`, `review-2026-11-20`.
+- **Continua pendente:** o teste manual do hardening do systemd no Pi.
 
 ### Status das ações da revisão anterior (27/11/2026 → plano de 20/11/2026)
 
@@ -63,6 +72,6 @@ sobretemperatura **em hardware** em série com os contatores.
 
 ## Revisões anteriores
 
-- 27/11/2026: só resumo do plano. Está em `docs/revisao-2026-11-27.md`, apenas na branch local `review-2026-11-27`.
+- 27/11/2026: só resumo do plano. Não foi publicado (a branch local `review-2026-11-27` foi descartada em 15/12/2026).
 - 20/11/2026: [docs/revisao-2026-11-20.md](docs/revisao-2026-11-20.md) (M4, B6, B7).
 - 13/11/2026: [docs/revisao-2026-11-13.md](docs/revisao-2026-11-13.md) (M1–M3, B1–B5, todas resolvidas nas etapas 1–4).
